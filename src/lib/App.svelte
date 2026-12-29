@@ -57,6 +57,8 @@
 	/** Files viewed before on this device, newest first. */
 	let recent = $state.raw<RecentEntry[]>([]);
 	let narrow = $state(false);
+	/** The header's height: two rows on a phone when the version has no room beside the models. */
+	let headerHeight = $state(38);
 	/** A touch screen without a mouse: Measure has no hover there. */
 	let touch = $state(false);
 
@@ -788,6 +790,7 @@
 <main
 	class:panel-open={panelOpen && !!parts}
 	class:measure-open={measuring && !narrow}
+	style:--header="{headerHeight}px"
 	ondragover={(e) => {
 		e.preventDefault();
 		dragging = true;
@@ -799,7 +802,7 @@
 >
 	<canvas bind:this={canvas}></canvas>
 
-	<header>
+	<header bind:offsetHeight={headerHeight}>
 		<div class="brand">
 			<span class="mark" aria-hidden="true">{@html mark}</span>
 			<span class="name" class:beside={!!catalogue}>{title}</span>
@@ -823,7 +826,7 @@
 			{/if}
 		</div>
 		<div class="actions">
-			<button class="pill" onclick={() => ((openShown = !showOpen || !loadedKey), (shareOpen = sectionOpen = stepOpen = false))} title="Open a file (O)">
+			<button class="pill" class:beside={!!catalogue} onclick={() => ((openShown = !showOpen || !loadedKey), (shareOpen = sectionOpen = stepOpen = false))} title="Open a file (O)">
 				<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6.5V15a1.5 1.5 0 0 0 1.5 1.5h11A1.5 1.5 0 0 0 17 15V8a1.5 1.5 0 0 0-1.5-1.5H10L8.5 4.5h-4A1.5 1.5 0 0 0 3 6Z" /></svg>
 				<span class="label">Open</span>
 			</button>
@@ -1543,7 +1546,7 @@
 	}
 	.toast {
 		position: absolute;
-		top: calc(env(safe-area-inset-top, 0px) + 64px);
+		top: calc(env(safe-area-inset-top, 0px) + var(--header) + 26px);
 		left: 50%;
 		transform: translateX(-50%);
 		margin: 0;
@@ -1553,12 +1556,17 @@
 		max-width: calc(100% - 24px);
 	}
 
+	@media (max-width: 860px) {
+		.name.beside {
+			display: none;
+		}
+	}
 	/* phones: the parts panel becomes a bottom sheet above the dock */
 	@media (max-width: 760px) {
 		.label,
 		.views,
 		.tool span,
-		.name.beside {
+		.pill.beside {
 			display: none;
 		}
 		.pill {
@@ -1579,7 +1587,7 @@
 			max-width: calc(100% - 16px);
 		}
 		.measure-card {
-			top: calc(env(safe-area-inset-top, 0px) + 58px);
+			top: calc(env(safe-area-inset-top, 0px) + var(--header) + 20px);
 			left: 8px;
 			right: 8px;
 			width: auto;
@@ -1587,6 +1595,13 @@
 		}
 		.explode input {
 			width: 90px;
+		}
+		.brand {
+			flex-wrap: wrap;
+		}
+		.brand .version {
+			flex: 1 1 88px;
+			max-width: none;
 		}
 	}
 	@media (max-width: 480px) {
@@ -1601,9 +1616,6 @@
 		}
 		.models button {
 			padding: 6px 7px;
-		}
-		.version {
-			max-width: 88px;
 		}
 		.actions {
 			gap: 4px;

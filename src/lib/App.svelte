@@ -1624,11 +1624,34 @@
 			width: 34px;
 			height: 34px;
 		}
+		/* the toolbar takes the phone's width, the slider what the buttons leave */
+		.dock,
+		main.panel-open .dock {
+			left: 8px;
+			right: 8px;
+			transform: none;
+			max-width: none;
+		}
+		.toolbar {
+			width: 100%;
+			box-sizing: border-box;
+		}
+		.sep {
+			display: none;
+		}
+		.explode {
+			flex: 1 1 0;
+		}
 		.explode input {
-			width: 64px;
+			flex: 1 1 44px;
+			width: 44px;
+			min-width: 44px;
 		}
 		.tool {
-			padding: 0 8px;
+			padding: 0 7px;
+		}
+		.tool.small {
+			padding: 0 6px;
 		}
 	}
 </style>
